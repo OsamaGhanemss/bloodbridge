@@ -1,0 +1,84 @@
+{
+  "realm": "bloodbridge",
+  "enabled": true,
+  "displayName": "BloodBridge Hospital SSO (Test Realm)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "lab_technician", "description": "Records donations and screening results" },
+      { "name": "bank_officer", "description": "Allocates, issues, discards units, views dashboard" },
+      { "name": "hospital_staff", "description": "Creates and cancels own ward blood requests" },
+      { "name": "admin", "description": "Reads immutable audit log" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "bloodbridge-web",
+      "name": "BloodBridge SPA",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "https://localhost/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "https://localhost",
+        "http://localhost:5173"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "tech1",
+      "enabled": true,
+      "email": "tech1@bloodbridge.local",
+      "firstName": "Lina",
+      "lastName": "Haddad",
+      "realmRoles": ["lab_technician"],
+      "credentials": [
+        { "type": "password", "value": "change-me-tech1", "temporary": true }
+      ]
+    },
+    {
+      "username": "off1",
+      "enabled": true,
+      "email": "off1@bloodbridge.local",
+      "firstName": "Omar",
+      "lastName": "Mansour",
+      "realmRoles": ["bank_officer"],
+      "credentials": [
+        { "type": "password", "value": "change-me-off1", "temporary": true }
+      ]
+    },
+    {
+      "username": "staff1",
+      "enabled": true,
+      "email": "staff1@bloodbridge.local",
+      "firstName": "Rami",
+      "lastName": "Khalil",
+      "realmRoles": ["hospital_staff"],
+      "credentials": [
+        { "type": "password", "value": "change-me-staff1", "temporary": true }
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@bloodbridge.local",
+      "firstName": "Nour",
+      "lastName": "Al-Zoubi",
+      "realmRoles": ["admin"],
+      "credentials": [
+        { "type": "password", "value": "change-me-admin1", "temporary": true }
+      ]
+    }
+  ]
+}

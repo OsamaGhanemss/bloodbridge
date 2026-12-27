@@ -1,0 +1,12 @@
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+ARG VITE_AUTH_MODE=oidc
+ARG VITE_OIDC_AUTHORITY=https://localhost/realms/bloodbridge
+ARG VITE_OIDC_CLIENT_ID=bloodbridge-web
+ENV VITE_AUTH_MODE=$VITE_AUTH_MODE
+ENV VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY
+ENV VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID
+RUN npm run build

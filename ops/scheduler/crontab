@@ -1,0 +1,1 @@
+*/5 * * * * cd /app && /usr/local/bin/python manage.py run_scheduled_jobs >> /proc/1/fd/1 2>&1
