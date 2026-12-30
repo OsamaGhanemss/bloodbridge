@@ -1,0 +1,10 @@
+2026-12-30T10:10:59Z
+PASS  HTTP redirects to HTTPS (301)
+PASS  Web app is served (200)
+PASS  API health (200)
+PASS  API refuses a call without a token (401)
+PASS  HSTS header (1)
+INFO  Demo sign-in is on (invented data only)
+PASS  Dashboard has 8 blood groups (8)
+PASS  Scheduler heartbeat is fresh (1)
+Smoke test passed

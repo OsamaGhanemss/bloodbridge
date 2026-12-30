@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 
+const MAX_ROWS = 100;
 const STATES = ["", "Collected", "Available", "Reserved", "Issued", "Discarded", "Expired"];
 const GROUPS = ["", "O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
 
@@ -43,7 +44,8 @@ export default function UnitsPage() {
       if (st) params.set("state", st);
       if (bg) params.set("blood_group", bg);
       if (q.trim()) params.set("search", q.trim());
-      const query = params.toString() ? `?${params.toString()}` : "";
+      params.set("limit", String(MAX_ROWS));
+      const query = `?${params.toString()}`;
       const data = await apiRequest(`/api/units${query}`);
       setUnits(data);
       setError("");
@@ -100,12 +102,12 @@ export default function UnitsPage() {
       </div>
 
       {message && (
-        <div className="banner banner-success" role="status">
+        <div className="banner banner-success banner-sticky" role="status">
           {message}
         </div>
       )}
       {error && (
-        <div className="banner banner-danger" role="alert">
+        <div className="banner banner-danger banner-sticky" role="alert">
           {error}
         </div>
       )}
@@ -160,7 +162,14 @@ export default function UnitsPage() {
         </button>
       </form>
 
-      <div className="table-wrap">
+      {units.length === MAX_ROWS && (
+        <p className="muted" role="note">
+          Showing the {MAX_ROWS} matching units that expire first. Use the filters or the search to
+          find others.
+        </p>
+      )}
+
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Units">
         <table>
           <thead>
             <tr>
@@ -181,7 +190,7 @@ export default function UnitsPage() {
                 </td>
               </tr>
             ) : (
-              units.slice(0, 100).map((unit) => {
+              units.map((unit) => {
                 const canDiscard =
                   isOfficer && (unit.state === "Available" || unit.state === "Reserved");
                 const isNeg = unit.blood_group.endsWith("-");

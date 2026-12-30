@@ -1,0 +1,68 @@
+name: Release evidence (T-18, T-19, T-22, T-23)
+
+# Runs the deployed-system tests on a clean machine with the official Docker images.
+# Start it by hand (Actions tab > this workflow > Run workflow) or by pushing a v* tag.
+# The results are attached to the run as "release-evidence".
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -m 777 evidence
+
+      - name: T-22 One-command deployment with Keycloak
+        shell: bash
+        run: sh ops/deploy.sh 2>&1 | tee evidence/T-22_deploy_keycloak.txt
+
+      - name: T-23 Backup and restore into a clean database
+        shell: bash
+        run: sh ops/test_backup_restore.sh 2>&1 | tee evidence/T-23_backup_restore.txt
+
+      - name: Switch to demo sign-in for the scans
+        shell: bash
+        run: sh ops/deploy.sh --demo 2>&1 | tee evidence/T-22_deploy_demo.txt
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: T-19 Load test, 100 users, p95 under 2 s
+        run: |
+          pip install -q locust
+          PYTHONWARNINGS=ignore locust -f backend/tests/locustfile.py --host https://localhost \
+            -u 100 -r 20 -t 180s --headless --only-summary --csv evidence/T-19 --html evidence/T-19_load.html
+          python - <<'PY'
+          import csv
+          row = [r for r in csv.DictReader(open("evidence/T-19_stats.csv")) if r["Name"] == "Aggregated"][0]
+          print("requests", row["Request Count"], "failures", row["Failure Count"], "p95 ms", row["95%"])
+          assert int(row["Failure Count"]) == 0 and float(row["95%"]) < 2000
+          PY
+
+      - name: T-18 OWASP ZAP baseline scan, no high finding
+        run: |
+          docker run --rm --network host -v "$PWD/evidence:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t https://localhost -I -r T-18_zap.html -J T-18_zap.json
+          python - <<'PY'
+          import json
+          alerts = [a for s in json.load(open("evidence/T-18_zap.json"))["site"] for a in s["alerts"]]
+          for a in alerts:
+              print(a["riskdesc"], "|", a["alert"])
+          assert not [a for a in alerts if a["riskcode"] == "3"]
+          PY
+
+      - name: Container logs
+        if: always()
+        run: docker compose -f ops/docker-compose.yml logs --no-color > evidence/container_logs.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-evidence
+          path: evidence

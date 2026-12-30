@@ -92,12 +92,17 @@ class Command(BaseCommand):
                 Notification.objects.all().delete()
                 JobHeartbeat.objects.all().delete()
                 with connection.cursor() as cursor:
-                    cursor.execute("DELETE FROM bb_audit_entry")
+                    cursor.execute(
+                        "TRUNCATE bb_audit_entry"
+                        if connection.vendor == "postgresql"
+                        else "DELETE FROM bb_audit_entry"
+                    )
 
         # Always ensure demo users and stock minimums exist
         users_by_role = {}
         for role, spec in MOCK_USERS.items():
-            user, _ = User.objects.get_or_create(oidc_sub=spec["oidc_sub"], defaults=spec)
+            # By username: after the first Keycloak sign-in the row carries another oidc_sub
+            user, _ = User.objects.get_or_create(username=spec["username"], defaults=spec)
             users_by_role[role] = user
 
         for bg, minimum in SEED_MINIMUMS.items():

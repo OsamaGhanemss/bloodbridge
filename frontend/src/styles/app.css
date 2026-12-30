@@ -785,3 +785,18 @@ tr.row-alert:hover {
     box-shadow: none !important;
   }
 }
+
+/* Tablets (NFR-07): wrap the tabs so that none is cut off at the edge */
+@media (max-width: 900px) {
+  .nav-bar {
+    flex-wrap: wrap;
+  }
+}
+
+/* Results of Allocate, Issue and Discard stay visible while working down a long table */
+.banner-sticky {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 20;
+  box-shadow: 0 4px 14px rgba(15, 41, 66, 0.18);
+}

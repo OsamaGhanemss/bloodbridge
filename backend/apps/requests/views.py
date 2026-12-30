@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import ROLE_BANK_OFFICER, ROLE_HOSPITAL_STAFF
 from apps.accounts.permissions import require_roles
 from apps.allocation.models import Reservation
+from apps.core.validation import row_limit
 from apps.requests.models import BloodRequest
 from apps.requests.services import cancel_request, create_request
 
@@ -85,7 +86,7 @@ class RequestListCreateView(APIView):
             qs = qs.filter(
                 Q(patient_ref__icontains=search) | Q(ward__icontains=search)
             )
-        return Response(BloodRequestSerializer(qs[:200], many=True).data)
+        return Response(BloodRequestSerializer(qs[: row_limit(request, 200)], many=True).data)
 
     def post(self, request):
         req = create_request(

@@ -4,6 +4,12 @@
  */
 
 let authToken = null;
+let onSessionEnded = null;
+
+/** Called when the server no longer accepts a token that this client sent. */
+export function setSessionEndedHandler(handler) {
+  onSessionEnded = handler;
+}
 
 export function setApiToken(token) {
   authToken = token;
@@ -29,6 +35,9 @@ export async function apiRequest(path, options = {}) {
     : await response.text();
 
   if (!response.ok) {
+    if (response.status === 401 && headers.Authorization && onSessionEnded) {
+      onSessionEnded();
+    }
     const message =
       (data && typeof data === "object" && (data.error || data.detail)) ||
       `Request failed (${response.status})`;

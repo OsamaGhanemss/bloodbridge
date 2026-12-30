@@ -37,45 +37,53 @@
   ],
   "users": [
     {
+      "id": "35d72b7d-4ef4-5ea9-b83d-fda80e8de9de",
       "username": "tech1",
       "enabled": true,
       "email": "tech1@bloodbridge.local",
       "firstName": "Lina",
       "lastName": "Haddad",
       "realmRoles": ["lab_technician"],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "credentials": [
         { "type": "password", "value": "change-me-tech1", "temporary": true }
       ]
     },
     {
+      "id": "6a2f4706-f82c-5749-af32-9893ce13e370",
       "username": "off1",
       "enabled": true,
       "email": "off1@bloodbridge.local",
       "firstName": "Omar",
       "lastName": "Mansour",
       "realmRoles": ["bank_officer"],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "credentials": [
         { "type": "password", "value": "change-me-off1", "temporary": true }
       ]
     },
     {
+      "id": "cad8207f-d8dc-5456-adf6-c0eabefb8e34",
       "username": "staff1",
       "enabled": true,
       "email": "staff1@bloodbridge.local",
       "firstName": "Rami",
       "lastName": "Khalil",
       "realmRoles": ["hospital_staff"],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "credentials": [
         { "type": "password", "value": "change-me-staff1", "temporary": true }
       ]
     },
     {
+      "id": "b82a26c7-4ad0-596f-ae10-9e73237ac236",
       "username": "admin1",
       "enabled": true,
       "email": "admin1@bloodbridge.local",
       "firstName": "Nour",
       "lastName": "Al-Zoubi",
       "realmRoles": ["admin"],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "credentials": [
         { "type": "password", "value": "change-me-admin1", "temporary": true }
       ]

@@ -3,6 +3,7 @@ import { apiRequest } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 
 const GROUPS = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+const MAX_ROWS = 40;
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "emergency", label: "Emergency" },
@@ -41,7 +42,8 @@ export default function RequestsAllocationPage({ onNotificationsUpdated }) {
           params.set("state", filter);
         }
         if (q.trim()) params.set("search", q.trim());
-        const query = params.toString() ? `?${params.toString()}` : "";
+        params.set("limit", String(MAX_ROWS));
+        const query = `?${params.toString()}`;
 
         const [reqs, notifs] = await Promise.all([
           apiRequest(`/api/requests${query}`),
@@ -176,12 +178,12 @@ export default function RequestsAllocationPage({ onNotificationsUpdated }) {
   return (
     <div>
       {message && (
-        <div className="banner banner-success" role="status">
+        <div className="banner banner-success banner-sticky" role="status">
           {message}
         </div>
       )}
       {error && (
-        <div className="banner banner-danger" role="alert">
+        <div className="banner banner-danger banner-sticky" role="alert">
           {error}
         </div>
       )}
@@ -353,7 +355,14 @@ export default function RequestsAllocationPage({ onNotificationsUpdated }) {
           </button>
         </form>
 
-        <div className="table-wrap">
+        {requests.length === MAX_ROWS && (
+          <p className="muted" role="note">
+            Showing the newest {MAX_ROWS} matching requests. Use a filter or the search to find
+            older ones.
+          </p>
+        )}
+
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Requests">
           <table>
             <thead>
               <tr>
@@ -367,7 +376,7 @@ export default function RequestsAllocationPage({ onNotificationsUpdated }) {
               </tr>
             </thead>
             <tbody>
-              {requests.slice(0, 40).map((req) => (
+              {requests.map((req) => (
                 <tr
                   key={req.id}
                   className={

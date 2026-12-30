@@ -45,6 +45,8 @@ jobs:
           python-version: "3.13"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Dependency scan
+        run: pip install -q pip-audit && pip-audit -r requirements.txt
       - name: Lint (ruff)
         run: ruff check .
       - name: Run migrations
@@ -63,7 +65,9 @@ jobs:
         with:
           node-version: "20"
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+      - name: Dependency scan
+        run: npm audit --audit-level=high
       - name: Production build
         run: npm run build
 
@@ -71,7 +75,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Docker Compose syntax
+      - name: Validate and build the containers
         run: |
           cp ops/.env.example ops/.env
           docker compose -f ops/docker-compose.yml config -q
+          docker compose -f ops/docker-compose.yml build

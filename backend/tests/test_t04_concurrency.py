@@ -45,7 +45,7 @@ def test_t04_parallel_allocations_never_double_reserve(
     staff_user, officer_user, make_unit
 ):
     """Run repeated rounds of 20 concurrent allocations competing for 3 compatible units."""
-    rounds = 10
+    rounds = 100  # PMP 16.4: at least 100 rounds with fresh data
     workers = 20
     units_per_round = 3
 

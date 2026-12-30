@@ -1,0 +1,20 @@
+T-23 started 2026-12-30T10:10:21Z
+Backup saved: /backups/bloodbridge_20261230T101041Z.sql.gz
+NOTICE:  database "bloodbridge_restore_test" does not exist, skipping
+Restoring /backups/bloodbridge_20261230T101041Z.sql.gz into bloodbridge_restore_test...
+Restore complete: 2000 donors, 600 units, 300 requests, 1 audit entries
+Restore time: 0 s
+SAME  bb_audit_entry: 1 rows, md5 503430ee3dd73754f161f9e3921ef981
+SAME  bb_donor: 2000 rows, md5 c31634945754825aa973b802f6d2eb25
+SAME  bb_job_heartbeat: 1 rows, md5 ff835636e05f7bc20f66093be044f637
+SAME  bb_notification: 1067 rows, md5 70d1cd0f2cb7160673db548cbb09f5ab
+SAME  bb_request: 300 rows, md5 ded3cfdb410f90b6740f362c010a06e4
+SAME  bb_reservation: 52 rows, md5 914b7789f140fdf3b647effba726394a
+SAME  bb_screening_result: 3 rows, md5 2bfb7cf1f4b219f5fecc684dfb383c96
+SAME  bb_stock_level: 8 rows, md5 f750be8fb9f67d6eb87bc2e356e8ce62
+SAME  bb_unit: 600 rows, md5 29f1ef6bb8cfce945aacfcef3e31ceac
+SAME  bb_user: 4 rows, md5 49d82e856b0dd2e94a39e4ef027dc3ac
+SAME  django_content_type: 11 rows, md5 3fbada77a019d49147f5559ea33957b8
+SAME  django_migrations: 13 rows, md5 02b8966b288fc4e5b1d20127d7acd870
+PASS  restore refuses a database that is not empty
+T-23 passed

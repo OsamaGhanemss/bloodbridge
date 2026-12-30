@@ -52,6 +52,13 @@ ALLOWED_HOSTS = [
 
 # Authentication mode: "mock" (local/dev/tests) or "oidc" (Keycloak JWKS validation)
 AUTH_MODE = os.environ.get("AUTH_MODE", "mock").strip().lower()
+if AUTH_MODE not in {"mock", "oidc"}:
+    raise ImproperlyConfigured("AUTH_MODE must be 'mock' or 'oidc'.")
+if AUTH_MODE == "mock" and not DEBUG and not _env_bool("ALLOW_MOCK_AUTH"):
+    raise ImproperlyConfigured(
+        "AUTH_MODE=mock lets anyone pick a role. Set ALLOW_MOCK_AUTH=1 to confirm that this is "
+        "a demo with invented data, or use AUTH_MODE=oidc."
+    )
 OIDC_ISSUER = os.environ.get("OIDC_ISSUER", "http://keycloak:8080/realms/bloodbridge")
 OIDC_JWKS_URL = os.environ.get(
     "OIDC_JWKS_URL",
@@ -83,6 +90,26 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
+
+# Single-container demo only (Dockerfile.render): Django also serves the built web app and sends
+# the headers that nginx adds in ops/docker-compose.yml.
+FRONTEND_DIST = os.environ.get("FRONTEND_DIST", "")
+if FRONTEND_DIST:
+    MIDDLEWARE.insert(2, "whitenoise.middleware.WhiteNoiseMiddleware")
+    WHITENOISE_ROOT = FRONTEND_DIST
+    WHITENOISE_INDEX_FILE = True
+
+    def WHITENOISE_ADD_HEADERS_FUNCTION(headers, path, url):
+        headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+            "form-action 'self'; frame-ancestors 'none'"
+        )
+        headers["X-Frame-Options"] = "DENY"
+
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = _env_bool("SSL_REDIRECT", default=True)
+    SECURE_REDIRECT_EXEMPT = [r"^api/health$"]
+    SECURE_HSTS_SECONDS = 31536000
 
 ROOT_URLCONF = "bloodbridge.urls"
 WSGI_APPLICATION = "bloodbridge.wsgi.application"

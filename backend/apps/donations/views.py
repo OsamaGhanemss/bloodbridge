@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import ROLE_BANK_OFFICER, ROLE_LAB_TECHNICIAN
 from apps.accounts.permissions import require_roles
 from apps.core.exceptions import RuleViolationError
+from apps.core.validation import row_limit
 from apps.donations.models import STATE_COLLECTED, Unit
 from apps.donations.services import discard_unit, record_donation
 from apps.screening.models import ScreeningResult
@@ -102,7 +103,7 @@ class UnitListView(APIView):
         else:
             qs = qs.order_by("expires_at", "id")
 
-        return Response(UnitSerializer(qs[:300], many=True).data)
+        return Response(UnitSerializer(qs[: row_limit(request, 300)], many=True).data)
 
 
 class DiscardUnitView(APIView):
