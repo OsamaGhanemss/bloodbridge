@@ -69,7 +69,7 @@ export default function AuditLogPage() {
         <button type="submit" className="btn btn-primary btn-sm">Apply filters</button>
       </form>
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Audit entries">
         <table>
           <thead>
             <tr>

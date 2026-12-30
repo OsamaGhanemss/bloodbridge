@@ -1,37 +1,25 @@
-# BloodBridge Test Report — Evidence Summary
+# Test report
 
-Compiled from local verification runs on Windows (Python 3.13.7, Node v24.15.0, SQLite WAL fallback; PostgreSQL 16 + gunicorn configured in `ops/docker-compose.yml` and `.github/workflows/ci.yml`).
+Tested 2026-12-30 on Linux: Python 3.13, PostgreSQL 16, Keycloak 26.0.8, Chrome 159, with `ops/docker-compose.yml`.
 
-## Automated Test Suite (`pytest`)
-- Command: `.\.venv\Scripts\pytest.exe --cov=apps --cov-report=term-missing --cov-fail-under=70`
-- Result: **35 passed, 0 failed** (`8.49s`)
-- Statement coverage: **92.06%** (gate: `>= 70%`, **PASS**)
-- Static analysis (`ruff check .`): **All checks passed (0 errors)**
+**Limit of this evidence:** Docker Hub and quay.io were not reachable from the test machine. The compose file ran on
+locally built base images holding the same software (nginx was 1.24 instead of 1.27). Run the GitHub Actions workflow
+**Release evidence** once: it repeats T-18, T-19, T-22 and T-23 on a clean machine with the official images.
 
-| Test Suite | PMP Test IDs | Coverage Highlights | Result |
+| Test | Result | Figures | Evidence |
 |---|---|---|---|
-| `test_t01_t03_compatibility_allocation.py` | T-01, T-02, T-03 | All 64 donor×patient pairs vs signed table & independent antigen oracle (27/37); allocation priority order; 23 h / 24 h / 24 h 1 min exclusion | PASS |
-| `test_t04_concurrency.py` | T-04 | Partial unique index SQL rejection + 10 rounds × 20 concurrent threads with zero double reservations | PASS |
-| `test_t05_t07_donors_screening.py` | T-05, T-06, T-07 | Age 17/18/65/66, weight 49/50, 55/56-day interval, FR-18 deferral boundary, all 4 reactive markers (12-mo deferral), group mismatch alert | PASS |
-| `test_t08_rbac_auth.py` | T-08 | Every endpoint × 4 roles + unauthenticated; zero `password` columns anywhere in DB schema; mock token rejects `password` | PASS |
-| `test_t09_t10_t14_requests_issue_cancel.py` | T-09, T-10, T-14 | Request 0/1/6/7 units, emergency alert, mandatory external crossmatch confirmation, cancellation ownership & release | PASS |
-| `test_t11_t12_t15_t25_jobs.py` | T-11, T-12, T-15, T-25 | Controllable clock 23 h 59 m vs 24 h lapse, Day 41 vs Day 42 expiry, deduplicated FR-12 reminders, accelerated 24 h simulation | PASS |
-| `test_t13_t16_t17_t20_dashboard_discard_audit_crypto.py` | T-13, T-16, T-17, T-20 | Dashboard reconciliation & stale heartbeat, FR-13/FR-17 discard & replacement, insert-only audit unit lifecycle trace, raw SQL Fernet ciphertext verification | PASS |
-| `test_t18_security_owasp.py` | T-18 | SQL injection inputs, expired/tampered/malformed JWTs, security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), read-only audit HTTP `405`, privacy key-leak check, full CRUD API flow | PASS |
+| T-01 to T-17, T-20, T-25 | Pass | 57 automated tests passed, 0 failed; T-04 runs 100 rounds of 20 parallel allocations | `evidence/automated_tests.txt` |
+| NFR-08 coverage | Pass | 92% statement coverage (gate 70%) | same file |
+| T-18 security scan | Pass | ZAP spider, passive and active scan as a bank officer: 0 high, 0 medium, 1 low, 4 informational | `evidence/T-18_zap_report.html` |
+| T-18 dependencies | Pass | 0 known vulnerabilities, Python and npm | `evidence/dependency_scan.txt` |
+| T-19 load, 100 users | Pass | 32,464 requests in 3 minutes, 0 failures; p95 0.32 s overall, 0.34 s allocate, 0.30 s dashboard; no unit reserved twice | `evidence/T-19_load_test.txt` |
+| T-22 deployment | Pass here; confirm with official images | One command, smoke test passed in both sign-in modes | `evidence/T-22_*.txt` |
+| T-23 backup and restore | Pass | All 12 tables identical after restore into an empty database | `evidence/T-23_backup_restore.txt` |
+| T-24 accessibility | Pass | axe, WCAG 2.1 A and AA: 0 violations on 8 views at 1280 px and 768 px. Some contrast checks behind overlapping elements need a look by eye | `evidence/T-24_accessibility.txt` |
+| T-21 usability | **Not done** | Needs 5 real participants | `templates/T-21_usability_test.md` |
+| T-26 uptime, paper rehearsal | **Not done** | Needs the public host and the team | `templates/T-26_uptime_and_paper.md` |
 
-## Frontend Build
-- Command: `npm run build` in `frontend/`
-- Result: **PASS** (`38 modules transformed`, production bundle built in `583 ms`, `0` errors)
+The remaining low ZAP alert says that ward text is returned as JSON the way it was typed. React escapes it on screen
+and the answer is served as JSON with `nosniff`, so it is accepted.
 
-## NFR-01 Latency Benchmark (`backend/scripts/benchmark_nfr01.py`)
-Measured against local single-process Django dev server (`runserver` + SQLite) on the seeded 2,000 donors / 600 units / 300 requests dataset:
-
-| Concurrency | Requests | Errors | p50 | p95 | p99 | vs `< 2000 ms p95` |
-|---|---|---|---|---|---|---|
-| 25 workers | 100 | 0 | 294.7 ms | 734.4 ms | 984.5 ms | **PASS** |
-| 100 workers | 200 | 9 | 1177.3 ms | 3129.8 ms | 3245.0 ms | CHECK (dev single-process SQLite limit) |
-
-> **Pilot note:** Production/CI runs **gunicorn (4 workers) + PostgreSQL 16** (`backend/Dockerfile`, `ops/docker-compose.yml`). Run `locust -f backend/tests/locustfile.py` against the deployed Docker stack to confirm formal `T-19` compliance at 100 concurrent users.
-
-## Not Verified Locally
-Docker / `psql` are not installed on this workstation, so `ops/docker-compose.yml`, Keycloak OIDC (`AUTH_MODE=oidc`), PostgreSQL 16 row locking, `ops/backup/backup.sh`, and an automated OWASP ZAP scan remain to be executed on a Docker-enabled host or GitHub Actions CI.
+The T-19 figure was measured with the load generator on the same 2-core machine, signed in through the demo provider.

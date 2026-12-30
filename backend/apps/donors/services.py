@@ -8,9 +8,13 @@ from django.db import transaction
 from apps.audit.services import record_audit
 from apps.core.compatibility import BLOOD_GROUPS
 from apps.core.exceptions import RuleViolationError
+from apps.core.validation import REFERENCE_PATTERN, clean_text
 from apps.donors.models import Donor
 from bloodbridge import rules
 from bloodbridge.clock import get_now
+
+# Input sanity limit (typing errors), not a medical eligibility rule.
+MAX_PLAUSIBLE_WEIGHT_KG = Decimal("400")
 
 
 def calculate_age_years(birth_date: date, on_date: date) -> int:
@@ -30,12 +34,16 @@ def register_donor(
     weight_kg,
 ) -> Donor:
     """Register a new donor enforcing age 18–65, weight >= 50 kg, valid group, unique reference."""
-    reference = (reference or "").strip()
-    name = (name or "").strip()
-    blood_group = (blood_group or "").strip()
+    reference = clean_text(reference, "Donor reference", 64)
+    name = clean_text(name, "Donor name", 200)
+    blood_group = clean_text(blood_group, "Blood group", 16)
 
     if not reference:
         raise RuleViolationError("Donor reference is required.", code="missing_reference")
+    if not REFERENCE_PATTERN.fullmatch(reference):
+        raise RuleViolationError(
+            "Enter a donor reference number, for example D-002001.", code="invalid_reference"
+        )
     if not name:
         raise RuleViolationError("Donor name is required.", code="missing_name")
     if blood_group not in BLOOD_GROUPS:
@@ -57,6 +65,9 @@ def register_donor(
         weight = Decimal(str(weight_kg))
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise RuleViolationError("Weight must be a valid number.", code="invalid_weight") from exc
+
+    if not weight.is_finite() or weight > MAX_PLAUSIBLE_WEIGHT_KG:
+        raise RuleViolationError("Weight must be a valid number.", code="invalid_weight")
 
     if weight < Decimal(str(rules.MIN_DONOR_WEIGHT_KG)):
         raise RuleViolationError(

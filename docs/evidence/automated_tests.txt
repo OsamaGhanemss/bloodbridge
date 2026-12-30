@@ -1,0 +1,125 @@
+BloodBridge automated tests on PostgreSQL 16, 2026-12-30T10:20:10Z
+Python 3.13.18
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venv/bin/python3
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bloodbridge.settings (from ini)
+rootdir: /home/claude/bloodbridge/backend
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, locust-2.49.0, cov-7.1.0, django-4.14.0
+collecting ... collected 57 items
+
+tests/test_regression_defects.py::test_d02_oidc_sign_in_links_the_seeded_user PASSED [  1%]
+tests/test_regression_defects.py::test_d02_container_restart_after_first_sign_in PASSED [  3%]
+tests/test_regression_defects.py::test_d02_oidc_never_takes_over_an_already_linked_user PASSED [  5%]
+tests/test_regression_defects.py::test_d06_role_change_in_identity_provider_takes_effect PASSED [  7%]
+tests/test_regression_defects.py::test_d07_token_for_another_client_is_rejected PASSED [  8%]
+tests/test_regression_defects.py::test_d03_overdue_reservation_cannot_be_issued PASSED [ 10%]
+tests/test_regression_defects.py::test_d04_future_donation_date_is_rejected PASSED [ 12%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[weight_kg-NaN] PASSED [ 14%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[weight_kg-99999] PASSED [ 15%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[reference-value2] PASSED [ 17%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[name-value3] PASSED [ 19%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[birth_date-0001-13-01] PASSED [ 21%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[name-12345] PASSED [ 22%]
+tests/test_regression_defects.py::test_d05_bad_donor_input_returns_400[reference-../../etc/passwd1] PASSED [ 24%]
+tests/test_regression_defects.py::test_d05_overlong_request_input_returns_400[patient_ref-value0] PASSED [ 26%]
+tests/test_regression_defects.py::test_d05_overlong_request_input_returns_400[ward-value1] PASSED [ 28%]
+tests/test_regression_defects.py::test_d13_list_limit PASSED             [ 29%]
+tests/test_regression_defects.py::test_d08_patient_name_is_rejected_as_reference[Ahmad Khalil] PASSED [ 31%]
+tests/test_regression_defects.py::test_d08_patient_name_is_rejected_as_reference[Ahmad] PASSED [ 33%]
+tests/test_regression_defects.py::test_d08_patient_name_is_rejected_as_reference[\u0623\u062d\u0645\u062f] PASSED [ 35%]
+tests/test_regression_defects.py::test_d09_database_rejects_audit_changes[UPDATE bb_audit_entry SET action = 'x'] PASSED [ 36%]
+tests/test_regression_defects.py::test_d09_database_rejects_audit_changes[DELETE FROM bb_audit_entry] PASSED [ 38%]
+tests/test_t01_t03_compatibility_allocation.py::test_t02_allocation_order_same_group_then_fewest_recipients_then_earliest_expiry PASSED [ 40%]
+tests/test_t01_t03_compatibility_allocation.py::test_t03_24_hour_expiry_exclusion_boundary PASSED [ 42%]
+tests/test_t05_t07_donors_screening.py::test_t05_donor_eligibility_boundaries PASSED [ 43%]
+tests/test_t05_t07_donors_screening.py::test_t06_donation_interval_and_fr18_deferral PASSED [ 45%]
+tests/test_t05_t07_donors_screening.py::test_t07_screening_reactive_discards_and_defers_12_months[hiv] PASSED [ 47%]
+tests/test_t05_t07_donors_screening.py::test_t07_screening_reactive_discards_and_defers_12_months[hbv] PASSED [ 49%]
+tests/test_t05_t07_donors_screening.py::test_t07_screening_reactive_discards_and_defers_12_months[hcv] PASSED [ 50%]
+tests/test_t05_t07_donors_screening.py::test_t07_screening_reactive_discards_and_defers_12_months[syphilis] PASSED [ 52%]
+tests/test_t05_t07_donors_screening.py::test_t07_screening_negative_match_and_group_mismatch PASSED [ 54%]
+tests/test_t08_rbac_auth.py::test_t08_zero_password_columns_in_database PASSED [ 56%]
+tests/test_t08_rbac_auth.py::test_t08_mock_token_rejects_password_field PASSED [ 57%]
+tests/test_t08_rbac_auth.py::test_t08_rbac_matrix_every_endpoint PASSED  [ 59%]
+tests/test_t08_rbac_auth.py::test_t08_mock_token_flow_and_api_me PASSED  [ 61%]
+tests/test_t09_t10_t14_requests_issue_cancel.py::test_t09_request_boundaries_and_emergency_alert PASSED [ 63%]
+tests/test_t09_t10_t14_requests_issue_cancel.py::test_t10_issue_requires_crossmatch_and_fulfills_request PASSED [ 64%]
+tests/test_t09_t10_t14_requests_issue_cancel.py::test_t14_cancel_releases_live_reservations_and_enforces_ownership PASSED [ 66%]
+tests/test_t11_t12_t15_t25_jobs.py::test_t11_lapse_job_with_controllable_clock PASSED [ 68%]
+tests/test_t11_t12_t15_t25_jobs.py::test_t12_unit_expiry_day41_vs_day42 PASSED [ 70%]
+tests/test_t11_t12_t15_t25_jobs.py::test_t15_donor_reminder_logged_once_per_eligibility_date PASSED [ 71%]
+tests/test_t11_t12_t15_t25_jobs.py::test_t25_simulated_day_releases_lapsed_within_5_minutes PASSED [ 73%]
+tests/test_t13_t16_t17_t20_dashboard_discard_audit_crypto.py::test_t13_dashboard_counts_reconcile_and_heartbeat_stale PASSED [ 75%]
+tests/test_t13_t16_t17_t20_dashboard_discard_audit_crypto.py::test_t16_discard_available_and_replace_damaged_reserved PASSED [ 77%]
+tests/test_t13_t16_t17_t20_dashboard_discard_audit_crypto.py::test_t17_audit_log_is_insert_only_and_traces_unit_lifecycle PASSED [ 78%]
+tests/test_t13_t16_t17_t20_dashboard_discard_audit_crypto.py::test_t20_screening_and_deferral_are_encrypted_at_rest PASSED [ 80%]
+tests/test_t18_security_owasp.py::test_t18_sql_injection_inputs_handled_safely[' OR 1=1 --] PASSED [ 82%]
+tests/test_t18_security_owasp.py::test_t18_sql_injection_inputs_handled_safely["; DROP TABLE bb_unit; --] PASSED [ 84%]
+tests/test_t18_security_owasp.py::test_t18_sql_injection_inputs_handled_safely[1 UNION SELECT * FROM bb_user --] PASSED [ 85%]
+tests/test_t18_security_owasp.py::test_t18_invalid_expired_and_tampered_tokens_return_401 PASSED [ 87%]
+tests/test_t18_security_owasp.py::test_t18_security_headers_and_audit_readonly_http_methods PASSED [ 89%]
+tests/test_t18_security_owasp.py::test_t18_no_restricted_health_or_password_keys_leak PASSED [ 91%]
+tests/test_t18_security_owasp.py::test_full_api_end_to_end_crud_and_new_endpoints PASSED [ 92%]
+tests/test_t04_concurrency.py::test_t04_partial_unique_index_rejects_second_active_reservation PASSED [ 94%]
+tests/test_t04_concurrency.py::test_t04_parallel_allocations_never_double_reserve PASSED [ 96%]
+tests/test_t01_t03_compatibility_allocation.py::test_t01_exhaustive_64_pair_compatibility PASSED [ 98%]
+tests/test_t01_t03_compatibility_allocation.py::test_t02_compatible_donor_substitution_order PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                              Stmts   Miss  Cover   Missing
+---------------------------------------------------------------
+apps/accounts/apps.py                 4      0   100%
+apps/accounts/authentication.py      74      9    88%   20-22, 47-50, 73, 88
+apps/accounts/models.py              27      2    93%   47, 50
+apps/accounts/permissions.py         20      1    95%   14
+apps/accounts/serializers.py          7      0   100%
+apps/accounts/views.py               41      9    78%   74, 90-97, 102, 105
+apps/allocation/apps.py               4      0   100%
+apps/allocation/models.py            26      1    96%   52
+apps/allocation/services.py         122     16    87%   42, 130, 158-172, 194, 295
+apps/allocation/views.py             18      0   100%
+apps/audit/apps.py                    4      0   100%
+apps/audit/models.py                 27      1    96%   45
+apps/audit/services.py                6      0   100%
+apps/audit/views.py                  38      1    97%   50
+apps/core/apps.py                     4      0   100%
+apps/core/compatibility.py           20      1    95%   47
+apps/core/encryption.py              55     18    67%   25, 33, 37-38, 46, 51, 55-59, 70, 78-83
+apps/core/exceptions.py              22      0   100%
+apps/core/validation.py              19      1    95%   14
+apps/core/views.py                   19      0   100%
+apps/dashboard/apps.py                4      0   100%
+apps/dashboard/models.py             10      1    90%   17
+apps/dashboard/services.py           25      0   100%
+apps/dashboard/views.py               9      0   100%
+apps/donations/apps.py                4      0   100%
+apps/donations/models.py             25      1    96%   48
+apps/donations/services.py           48      2    96%   27, 114
+apps/donations/views.py              70      5    93%   87, 89, 93, 98, 102
+apps/donors/apps.py                   4      0   100%
+apps/donors/models.py                20      1    95%   30
+apps/donors/services.py              46      6    87%   24, 42, 48, 50, 66-67
+apps/donors/views.py                 38      0   100%
+apps/jobs/apps.py                     4      0   100%
+apps/jobs/models.py                  10      1    90%   16
+apps/jobs/services.py                63      1    98%   103
+apps/notifications/apps.py            4      0   100%
+apps/notifications/models.py         15      1    93%   24
+apps/notifications/services.py       12      0   100%
+apps/notifications/views.py          29      0   100%
+apps/requests/apps.py                 4      0   100%
+apps/requests/models.py              28      1    96%   52
+apps/requests/services.py            65      7    89%   50, 52, 56, 62-63, 125, 127
+apps/requests/views.py               56      4    93%   80, 110-112
+apps/screening/apps.py                4      0   100%
+apps/screening/models.py             18      1    94%   26
+apps/screening/services.py           53      4    92%   48, 55, 66, 73
+apps/screening/views.py              24      0   100%
+---------------------------------------------------------------
+TOTAL                              1249     96    92%
+Required test coverage of 70% reached. Total coverage: 92.31%
+============================= 57 passed in 44.93s ==============================

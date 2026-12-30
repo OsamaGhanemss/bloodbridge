@@ -181,7 +181,7 @@ export default function ScreeningPage() {
           </div>
         )}
 
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Screened units">
           <table>
             <thead>
               <tr>

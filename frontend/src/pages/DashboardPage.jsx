@@ -41,6 +41,13 @@ export default function DashboardPage({ onNotificationsUpdated }) {
     return () => clearInterval(timer);
   }, [liveEnabled, loadDashboard]);
 
+  useEffect(() => {
+    if (!showCompat) return undefined;
+    const onKey = (e) => e.key === "Escape" && setShowCompat(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showCompat]);
+
   async function openCompatModal() {
     setShowCompat(true);
     if (!compat) {
@@ -166,7 +173,7 @@ export default function DashboardPage({ onNotificationsUpdated }) {
         </div>
 
         {data && (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Stock per blood group">
             <table>
               <thead>
                 <tr>
@@ -247,6 +254,7 @@ export default function DashboardPage({ onNotificationsUpdated }) {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
+                autoFocus
                 onClick={() => setShowCompat(false)}
               >
                 Close
@@ -260,7 +268,7 @@ export default function DashboardPage({ onNotificationsUpdated }) {
                   <br />
                   {compat.rule}
                 </p>
-                <div className="table-wrap">
+                <div className="table-wrap" tabIndex={0} role="region" aria-label="Compatibility table">
                   <table>
                     <thead>
                       <tr>

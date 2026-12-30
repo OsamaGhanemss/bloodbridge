@@ -1,0 +1,27 @@
+# Public DEMO on Render's free plan: on render.com choose New > Blueprint and pick this repository.
+# Visitors choose a role without signing in, so keep it to the invented seed data.
+# Free plan limits: the site sleeps after 15 idle minutes (about 1 minute to wake up, and the
+# 5-minute jobs sleep too), and the free database is closed 30 days after it was created.
+services:
+  - type: web
+    name: bloodbridge-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - {key: DJANGO_DEBUG, value: "0"}
+      - {key: AUTH_MODE, value: mock}
+      - {key: ALLOW_MOCK_AUTH, value: "1"}
+      - {key: SECRET_KEY, generateValue: true}
+      - {key: DB_ENGINE, value: postgres}
+      - {key: POSTGRES_HOST, fromDatabase: {name: bloodbridge-db, property: host}}
+      - {key: POSTGRES_PORT, fromDatabase: {name: bloodbridge-db, property: port}}
+      - {key: POSTGRES_DB, fromDatabase: {name: bloodbridge-db, property: database}}
+      - {key: POSTGRES_USER, fromDatabase: {name: bloodbridge-db, property: user}}
+      - {key: POSTGRES_PASSWORD, fromDatabase: {name: bloodbridge-db, property: password}}
+
+databases:
+  - name: bloodbridge-db
+    plan: free
+    postgresMajorVersion: "16"

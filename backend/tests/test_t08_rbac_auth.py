@@ -2,6 +2,7 @@
 
 import pytest
 from django.db import connection
+from django.urls import resolve
 
 from apps.donations.models import STATE_AVAILABLE, STATE_COLLECTED
 from apps.requests.services import create_request
@@ -37,6 +38,7 @@ def test_t08_rbac_matrix_every_endpoint(
     u_avail = make_unit(blood_group="O+", state=STATE_AVAILABLE, donor=donor)
     req = create_request(staff_user, "Ward A", "P-8001", "O+", 1, "routine")
 
+    # Allowed roles on POST routes get 400/404 here (empty body or unknown id): past the role check
     # (method, url, expected_status_by_role_key)
     matrix = [
         ("GET", "/api/me", {"anon": 401, "T": 200, "O": 200, "S": 200, "A": 200}),
@@ -63,7 +65,47 @@ def test_t08_rbac_matrix_every_endpoint(
             f"/api/units/{u_avail.id}/discard",
             {"anon": 401, "T": 403, "S": 403, "A": 403},
         ),
+        ("GET", "/api/compatibility", {"anon": 401, "T": 200, "O": 200, "S": 200, "A": 200}),
+        (
+            "GET",
+            f"/api/units/{u_collected.id}/screening",
+            {"anon": 401, "T": 404, "O": 404, "S": 403, "A": 403},
+        ),
+        ("POST", "/api/donors", {"anon": 401, "T": 400, "O": 400, "S": 403, "A": 403}),
+        (
+            "POST",
+            "/api/donors/999999/donations",
+            {"anon": 401, "T": 404, "O": 404, "S": 403, "A": 403},
+        ),
+        ("POST", "/api/requests", {"anon": 401, "T": 403, "O": 400, "S": 400, "A": 403}),
+        (
+            "POST",
+            "/api/requests/999999/cancel",
+            {"anon": 401, "T": 403, "O": 404, "S": 404, "A": 403},
+        ),
+        (
+            "POST",
+            "/api/reservations/999999/issue",
+            {"anon": 401, "T": 403, "O": 400, "S": 403, "A": 403},
+        ),
+        (
+            "POST",
+            "/api/notifications/999999/read",
+            {"anon": 401, "T": 404, "O": 404, "S": 404, "A": 404},
+        ),
+        (
+            "POST",
+            "/api/notifications/read-all",
+            {"anon": 401, "T": 200, "O": 200, "S": 200, "A": 200},
+        ),
     ]
+
+    # Every route except the public health probe and the mock sign-in must appear above
+    from bloodbridge.urls import urlpatterns
+
+    public = {"api-health", "api-mock-token"}
+    covered = {resolve(url).url_name for _, url, _ in matrix}
+    assert {p.name for p in urlpatterns} - public == covered
 
     users = {
         "anon": None,

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { UserManager } from "oidc-client-ts";
-import { apiRequest, setApiToken } from "../api/client";
+import { apiRequest, setApiToken, setSessionEndedHandler } from "../api/client";
 
 const AuthContext = createContext(null);
 
@@ -66,9 +66,12 @@ export function AuthProvider({ children }) {
             }
           }
         }
-      } catch {
+      } catch (err) {
         sessionStorage.removeItem(STORAGE_KEY);
         setApiToken(null);
+        if (active && err.status !== 401) {
+          setError(`Sign-in could not be completed: ${err.message}`);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -79,6 +82,28 @@ export function AuthProvider({ children }) {
       active = false;
     };
   }, [oidcManager]);
+
+  // Keycloak access tokens last 5 minutes and are renewed in the background: use each new one.
+  useEffect(() => {
+    if (!oidcManager) return undefined;
+    const onRenewed = (oidcUser) => {
+      setApiToken(oidcUser.access_token);
+      setToken(oidcUser.access_token);
+    };
+    oidcManager.events.addUserLoaded(onRenewed);
+    return () => oidcManager.events.removeUserLoaded(onRenewed);
+  }, [oidcManager]);
+
+  useEffect(() => {
+    setSessionEndedHandler(() => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      setApiToken(null);
+      setToken(null);
+      setUser(null);
+      setError("Your session has ended. Please sign in again.");
+    });
+    return () => setSessionEndedHandler(null);
+  }, []);
 
   async function signInWithOidc() {
     setError("");

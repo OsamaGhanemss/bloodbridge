@@ -1,0 +1,18 @@
+# Single-container DEMO image for free hosting (Render, Railway): web app, API and the 5-minute jobs.
+# The pilot deployment is ops/docker-compose.yml. This one has no Keycloak, so visitors pick a role.
+FROM node:20-alpine AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ .
+ENV VITE_AUTH_MODE=mock
+RUN npm run build
+
+FROM python:3.13-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FRONTEND_DIST=/app/dist
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ .
+COPY --from=web /web/dist ./dist
+CMD ["sh", "start_demo.sh"]

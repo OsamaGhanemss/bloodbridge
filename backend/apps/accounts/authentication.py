@@ -4,10 +4,13 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from jwt import PyJWKClient
 from rest_framework import authentication, exceptions
 
 from apps.accounts.models import ALL_ROLES, User
+
+SEED_SUB_PREFIX = "mock-sub-"
 
 _JWK_CLIENT: PyJWKClient | None = None
 
@@ -80,10 +83,33 @@ class BloodBridgeAuthentication(authentication.BaseAuthentication):
         }
         user = User.objects.filter(oidc_sub=sub).first()
         if user is None:
-            user, _ = User.objects.get_or_create(oidc_sub=sub, defaults=defaults)
+            user = self._link_or_create(sub, username, defaults)
         if not user.is_active:
             raise exceptions.AuthenticationFailed("User account is inactive.")
+        # The identity provider owns the role: a change there takes effect on the next call.
+        if user.role != role:
+            user.role = role
+            user.save(update_fields=["role"])
         return (user, token)
+
+    @staticmethod
+    def _link_or_create(sub: str, username: str, defaults: dict) -> User:
+        """First sign-in: adopt the seeded demo row with this username, else create a user.
+
+        Only rows still carrying the seed placeholder (``mock-sub-``) can be adopted, so a new
+        identity can never take over an account that already belongs to another subject.
+        """
+        User.objects.filter(username=username, oidc_sub__startswith=SEED_SUB_PREFIX).update(
+            oidc_sub=sub
+        )
+        try:
+            with transaction.atomic():
+                user, _ = User.objects.get_or_create(oidc_sub=sub, defaults=defaults)
+        except IntegrityError as exc:
+            raise exceptions.AuthenticationFailed(
+                "This username is already linked to another identity."
+            ) from exc
+        return user
 
     def authenticate_header(self, request) -> str:
         return self.keyword
@@ -92,13 +118,17 @@ class BloodBridgeAuthentication(authentication.BaseAuthentication):
         try:
             if settings.AUTH_MODE == "oidc":
                 signing_key = _get_jwk_client().get_signing_key_from_jwt(token)
-                return jwt.decode(
+                payload = jwt.decode(
                     token,
                     signing_key.key,
                     algorithms=["RS256", "ES256"],
                     issuer=settings.OIDC_ISSUER,
                     options={"verify_aud": False},
                 )
+                # Keycloak names the requesting client in ``azp`` (``aud`` is not set to it).
+                if payload.get("azp") != settings.OIDC_AUDIENCE:
+                    raise jwt.InvalidAudienceError("Token was issued to another client.")
+                return payload
             return jwt.decode(
                 token,
                 settings.SECRET_KEY,

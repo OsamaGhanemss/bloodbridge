@@ -28,6 +28,12 @@ def record_donation(actor, donor_id: int, collected_at: datetime | None = None) 
     else:
         collected_at = collected_at.astimezone(timezone.utc)
 
+    # A future date would sidestep the 56-day and deferral rules below.
+    if collected_at > get_now():
+        raise RuleViolationError(
+            "The collection time cannot be in the future.", code="collected_in_future"
+        )
+
     collected_date = collected_at.date()
 
     with transaction.atomic():

@@ -7,6 +7,7 @@ from apps.accounts.models import ROLE_BANK_OFFICER
 from apps.audit.services import record_audit
 from apps.core.compatibility import BLOOD_GROUPS
 from apps.core.exceptions import ForbiddenError, RuleViolationError
+from apps.core.validation import REFERENCE_PATTERN, clean_text
 from apps.donations.models import STATE_AVAILABLE, STATE_EXPIRED, Unit
 from apps.notifications.services import notify_role
 from apps.requests.models import (
@@ -30,14 +31,20 @@ def create_request(
     urgency: str = URGENCY_ROUTINE,
 ) -> BloodRequest:
     """Create a ward request for 1–6 red-cell units (patient reference only, FR-05)."""
-    ward = (ward or actor.ward or "").strip()
-    patient_ref = (patient_ref or "").strip()
-    blood_group = (blood_group or "").strip()
-    urgency = (urgency or URGENCY_ROUTINE).strip().lower()
+    ward = clean_text(ward or actor.ward, "Ward", 100)
+    patient_ref = clean_text(patient_ref, "Patient reference", 64)
+    blood_group = clean_text(blood_group, "Blood group", 16)
+    urgency = clean_text(urgency or URGENCY_ROUTINE, "Urgency", 16).lower()
 
     if not patient_ref:
         raise RuleViolationError(
             "Patient reference number is required.", code="missing_patient_ref"
+        )
+    # NFR-05: a reference number only. Rejecting spaces and digit-free text stops typed names.
+    if not REFERENCE_PATTERN.fullmatch(patient_ref):
+        raise RuleViolationError(
+            "Enter the patient reference number (for example P-77310), not a name.",
+            code="invalid_patient_ref",
         )
     if not ward:
         raise RuleViolationError("Ward is required.", code="missing_ward")

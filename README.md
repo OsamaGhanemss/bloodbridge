@@ -7,7 +7,7 @@ Implements the MVP defined in **PMP 0–16 (Sprints 1–3)**: donor registration
 
 ## Architecture
 
-- **Backend (`backend/`)**: Python 3.13 + Django 5.1 + Django REST Framework modular monolith (`accounts`, `audit`, `notifications`, `donors`, `donations`, `screening`, `requests`, `allocation`, `jobs`, `dashboard`, `core`).
+- **Backend (`backend/`)**: Python 3.13 + Django 5.2 + Django REST Framework modular monolith (`accounts`, `audit`, `notifications`, `donors`, `donations`, `screening`, `requests`, `allocation`, `jobs`, `dashboard`, `core`).
   - PostgreSQL 16 in Docker/CI; SQLite (WAL mode) fallback for local development without Docker.
   - All business rules live in service layers (`services.py`), backed by database constraints including a partial unique index `UNIQUE(unit_id) WHERE status = 'ACTIVE'` on `Reservation`.
   - Field-level authenticated symmetric encryption (Fernet) at rest for `ScreeningResult` and `Donor.deferred_until`.
@@ -54,14 +54,23 @@ cd backend
 
 ## One-Command Deployment (Docker Compose)
 
+Needs Docker and a shell (Git Bash on Windows).
+
 ```bash
-cp ops/.env.example ops/.env
-# Set strong POSTGRES_PASSWORD, SECRET_KEY, FIELD_ENCRYPTION_KEY, and Keycloak admin password in ops/.env
-bash ops/nginx/generate-self-signed-cert.sh
-docker compose -f ops/docker-compose.yml up --build -d
+sh ops/deploy.sh          # sign-in through Keycloak: https://localhost
+sh ops/deploy.sh --demo   # role buttons instead of Keycloak, for demos and load tests
 ```
 
-For production/pilot, replace the self-signed certificate with a CA-issued TLS certificate and set `DJANGO_DEBUG=0` and `AUTH_MODE=oidc`.
+The script creates `ops/.env` with random secrets and a self-signed certificate on the first run, starts everything
+and runs `ops/smoke_test.sh`. The browser warns about the self-signed certificate; accept it for local use.
+
+Keycloak test users: `tech1`, `off1`, `staff1`, `admin1`. The first password is `change-me-` plus the user name, and
+Keycloak asks for a new one at once.
+
+- Start again with fresh data: `docker compose -f ops/docker-compose.yml down -v`, then deploy
+- Test backup and restore (T-23): `sh ops/test_backup_restore.sh`
+- Public demo on Render's free plan: `render.yaml` (New > Blueprint)
+- Evidence on official images: GitHub > Actions > **Release evidence** > Run workflow
 
 ## Scheduled Jobs
 Run manually at any time:
@@ -74,3 +83,6 @@ In Docker Compose, the `scheduler` container runs this every 5 minutes via cron 
 ## Documentation
 - [Red-cell compatibility table sign-off](docs/compatibility_table_signoff.md)
 - [Traceability matrix (FR/NFR → Design → Tests)](docs/traceability_matrix.md)
+- [Test report](docs/test_report.md) and [evidence](docs/evidence)
+- [Defect log](docs/defect_log.md), [change log](docs/change_log.md), [OWASP checklist](docs/owasp_checklist.md)
+- Forms to fill in: [status report](docs/templates/status_report.md), [T-21](docs/templates/T-21_usability_test.md), [T-26](docs/templates/T-26_uptime_and_paper.md)

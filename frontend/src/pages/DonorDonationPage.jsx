@@ -202,7 +202,7 @@ export default function DonorDonationPage() {
           </form>
         </div>
 
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Donors">
           <table>
             <thead>
               <tr>

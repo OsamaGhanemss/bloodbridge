@@ -1,18 +1,21 @@
-# OWASP Top 10 (2021) Verification Checklist — PMP 12.5
+# OWASP Top 10 (2021) checklist, PMP 12.5
 
-Baseline checklist mapped to BloodBridge controls and automated test evidence.
+Checked 2026-12-30. "Done" means that the control was tested, not only written.
 
-| ID | Category | Control in BloodBridge | Evidence / Test | Status |
+| ID | Category | Control | Evidence | Done |
 |---|---|---|---|---|
-| **A01** | Broken access control | Explicit `require_roles(...)` permission class on every API view; ownership check on `cancel_request`; patients referenced by ID only; donor health restricted to `lab_technician` and `bank_officer`. | `T-08` (`test_t08_rbac_auth.py`), `T-14` | Verified |
-| **A02** | Cryptographic failures | Fernet authenticated symmetric encryption (`enc::` prefix) for `ScreeningResult` and `Donor.deferred_until`; keys supplied via env; TLS enforced in `ops/nginx/nginx.conf`. | `T-20` (`test_t13_t16_t17_t20_...`), `nginx.conf` | Verified |
-| **A03** | Injection | Parameterized Django ORM queries everywhere; strict enum/range validation in service layer; React auto-escaping. | `T-18` (`test_t18_security_owasp.py`) | Verified |
-| **A04** | Insecure design | Business rules live exclusively in service layers; safety invariants backed by DB constraints (`CheckConstraint`, partial unique index on active reservations). | `T-01`–`T-04` | Verified |
-| **A05** | Security misconfiguration | Production fails closed if `SECRET_KEY` or `FIELD_ENCRYPTION_KEY` missing; `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, and CSP configured. | `T-18`, `settings.py`, `nginx.conf` | Verified |
-| **A06** | Vulnerable and outdated components | Dependencies pinned in `backend/requirements.txt` and `frontend/package.json`; CI workflow runs `npm audit`/builds. | `requirements.txt`, `package.json`, `ci.yml` | Verified |
-| **A07** | Identification and authentication failures | OIDC only (Keycloak PKCE in production, mock SSO locally); zero `password` columns in any DB table; mock endpoint rejects `password` field; expired/tampered JWTs return `401`. | `T-08`, `T-18` | Verified |
-| **A08** | Software and data integrity failures | Forward-only migrations; compatibility table baseline SHA-256 hash exposed in `/api/version` and UI footer; insert-only `AuditEntry` rejecting update/delete via ORM & HTTP `405`. | `T-17`, `T-18` | Verified |
-| **A09** | Security logging and monitoring failures | Immutable `AuditEntry` written inside the same transaction as business actions; failed authz logged via `bloodbridge.security`; scheduler `JobHeartbeat` stale alert on dashboard. | `T-13`, `T-17` | Verified |
-| **A10** | Server-side request forgery (SSRF) | API makes zero outbound requests to user-supplied URLs. Only configured `OIDC_JWKS_URL` is fetched in `oidc` mode. | Code review, `authentication.py` | Verified |
+| A01 | Broken access control | Role list on every endpoint; ownership check on cancel | T-08: every route in `urls.py`, 4 roles and no token (the test fails if a route is missing) | ☑ |
+| A02 | Cryptographic failures | HTTPS with redirect and HSTS; screening results and deferral dates encrypted; keys outside the repository | T-20, T-22 smoke test | ☑ |
+| A03 | Injection | ORM parameters, input checks, React escaping, CSP without inline code | T-18 tests, ZAP active scan | ☑ |
+| A04 | Insecure design | Rules in the service layer and the database; one active reservation per unit by unique index | T-01 to T-04, T-19 integrity check | ☑ |
+| A05 | Security misconfiguration | Debug off; start refused without secrets, or with demo sign-in unless it is allowed; forced password change; headers | T-22, ZAP | ☑ |
+| A06 | Vulnerable components | Pinned versions; `pip-audit` and `npm audit` in CI | `evidence/dependency_scan.txt` | ☑ |
+| A07 | Authentication failures | OpenID Connect with PKCE; 5-minute tokens; signature, issuer and client checked; no passwords stored | T-08, `test_d02`, `test_d06`, `test_d07` | ☑ |
+| A08 | Integrity failures | Forward-only migrations; table hash in `/api/version`. **Branch protection on `main` still has to be switched on** | CI | ☐ |
+| A09 | Logging and monitoring | Insert-only audit log (database trigger); refused access logged; stale-job warning. Uptime monitor follows with T-26 | T-13, T-17, `test_d09` | ☑ |
+| A10 | Server-side request forgery | The API calls only the configured Keycloak address | Code review | ☑ |
 
-*Note: Automated OWASP ZAP baseline scan against the containerized pilot host is scheduled for deployment (requires Docker host).*
+| Role | Name | Signature | Date |
+|---|---|---|---|
+| Security lead | Laith Al Ali | | |
+| Quality lead | Osama Ghanem | | |

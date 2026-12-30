@@ -52,6 +52,7 @@ def _select_and_reserve_units(actor, req: BloodRequest, needed: int, now) -> lis
             blood_group__in=compatible_groups,
             expires_at__gt=cutoff,
         )
+        .only("id", "blood_group", "expires_at", "state")
         .order_by("expires_at", "id")
     )
     candidates = list(candidates_qs)
@@ -160,8 +161,9 @@ def allocate_request(actor, request_id: int, max_retries: int = 15) -> dict:
             if attempt + 1 < max_retries:
                 continue
         except OperationalError as exc:
-            # Transient SQLite write-lock contention under high thread concurrency
-            if "locked" in str(exc).lower() and attempt + 1 < max_retries:
+            # Transient SQLite write-lock contention, or PostgreSQL resolving a lock cycle
+            text = str(exc).lower()
+            if ("locked" in text or "deadlock" in text) and attempt + 1 < max_retries:
                 last_error = exc
                 time.sleep(0.015 * min(attempt + 1, 6) + random.uniform(0.005, 0.03))
                 continue
@@ -193,6 +195,15 @@ def issue_reservation(actor, reservation_id: int, crossmatch_done: bool) -> dict
                 f"Only an active Reserved unit can be issued "
                 f"(reservation={res.status}, unit={unit.state}).",
                 code="invalid_reservation_state",
+            )
+
+        # The lapse job runs every 5 minutes; never issue in the gap before it has run. The unit
+        # itself may already be past its 42-day expiry by then.
+        if res.reserved_until <= now or unit.expires_at <= now:
+            raise RuleViolationError(
+                f"The {rules.RESERVATION_HOURS}-hour reservation has ended; "
+                f"allocate the request again.",
+                code="reservation_overdue",
             )
 
         res.status = RES_STATUS_ISSUED

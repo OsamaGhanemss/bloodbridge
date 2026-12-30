@@ -1,1 +1,2 @@
-*/5 * * * * cd /app && /usr/local/bin/python manage.py run_scheduled_jobs >> /proc/1/fd/1 2>&1
+# cron starts jobs with an almost empty environment, so load the container's own first (D-01).
+*/5 * * * * . /etc/bloodbridge.env; cd /app && /usr/local/bin/python manage.py run_scheduled_jobs >> /proc/1/fd/1 2>&1

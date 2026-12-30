@@ -40,19 +40,15 @@ def test_t18_sql_injection_inputs_handled_safely(
     assert auth_client(officer_user).get(f"/api/requests?search={payload}").status_code == 200
     assert auth_client(admin_user).get(f"/api/audit?unit_id={payload}").status_code == 200
 
-    # Storing injection string as patient_ref uses parameterized ORM query safely
-    resp = auth_client(staff_user).post(
-        "/api/requests",
-        {
-            "ward": "Ward A",
-            "patient_ref": payload,
-            "blood_group": "O+",
-            "units_needed": 1,
-            "urgency": "routine",
-        },
-        format="json",
-    )
+    # Free text (ward) is stored verbatim through a parameterized query
+    body = {"ward": payload, "patient_ref": "P-6601", "blood_group": "O+", "units_needed": 1}
+    resp = auth_client(staff_user).post("/api/requests", body, format="json")
     assert resp.status_code == 201
+    assert resp.data["ward"] == payload
+
+    # The patient reference accepts reference numbers only (D-08)
+    body = {"ward": "Ward A", "patient_ref": payload, "blood_group": "O+", "units_needed": 1}
+    assert auth_client(staff_user).post("/api/requests", body, format="json").status_code == 400
 
 
 @pytest.mark.django_db
@@ -84,7 +80,7 @@ def test_t18_invalid_expired_and_tampered_tokens_return_401(tech_user):
             "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
             "iss": "bloodbridge-mock-oidc",
         },
-        "wrong-signing-key",
+        "wrong-signing-key-that-is-long-enough",
         algorithm="HS256",
     )
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {bad_sig_token}")
