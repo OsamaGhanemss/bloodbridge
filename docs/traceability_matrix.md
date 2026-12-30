@@ -32,4 +32,4 @@ Updated against PMP 4.7 and PMP 16.5.
 | NFR-07 | Basic | Responsive CSS layout (>= 768 px) | T-24 | S3 | Tested: 0 axe violations |
 | NFR-08 | Full | `pytest --cov-fail-under=70` in `pyproject.toml` and CI | CI report | S1–S3 | Implemented |
 | NFR-09 | Basic | `ops/backup/backup.sh` and `restore.sh` (every 6 hours) | T-23 | S3 | Tested: all tables identical |
-| NFR-10 | Full | `ops/docker-compose.yml` | T-22 | S3 | Tested; confirm with official images |
+| NFR-10 | Full | `ops/docker-compose.yml` | T-22 | S3 | Tested |
