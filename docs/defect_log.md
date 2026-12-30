@@ -1,6 +1,6 @@
 # Defect log
 
-Severity follows PMP 11.4. All of these were found on 2026-12-30 while deploying and testing commit `55a7416`.
+Severity follows PMP 11.4. D-01 to D-16 were found on 2026-12-30 while deploying and testing commit `55a7416`, D-17 the same day after the merge.
 "Test" is the test that fails on the old code or the evidence file that shows the fix.
 
 | ID | Sev. | Defect | Effect | Fix | Test |
@@ -21,8 +21,9 @@ Severity follows PMP 11.4. All of these were found on 2026-12-30 while deploying
 | D-14 | 2 | The realm's `temporary` password flag has no effect on import; the app's CSP also blocked Keycloak's own scripts | Default passwords stayed valid | Password change forced at first sign-in; separate headers for Keycloak | Browser sign-in with all four roles |
 | D-15 | 3 | CSP without `form-action`, API answers cacheable, nginx version shown, unknown paths answered 200 | Medium and low ZAP findings | nginx configuration tightened | `evidence/T-18_zap_report.html` |
 | D-16 | 3 | Two tables not scrollable by keyboard at 768 px; last tab cut off; action results out of sight above long tables | NFR-06, NFR-07, OBJ-1 | Focusable tables, wrapping tabs, sticky result message | `evidence/T-24_accessibility.txt` |
+| D-17 | 2 | nginx looked up the API's address only once, at start | After the API or Keycloak container was recreated, every call returned 502 until nginx restarted. Found by the first "Release evidence" run on GitHub | nginx asks Docker's DNS again every few seconds | Containers recreated with new addresses: 502 before, 200 after |
 
-Closed: 16. Open severity 1 or 2: 0.
+Closed: 17. Open severity 1 or 2: 0.
 
 ## Known limitations (open)
 
